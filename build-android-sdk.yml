@@ -1,0 +1,51 @@
+name: Build Unity Android SDK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build_sdk:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y unzip zip wget
+
+    - name: Setup Android SDK folder
+      run: |
+        mkdir android-sdk
+        cd android-sdk
+        wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+        unzip commandlinetools-linux-*.zip
+        mkdir -p cmdline-tools/latest
+        mv cmdline-tools/* cmdline-tools/latest || true
+
+    - name: Install SDK components
+      run: |
+        export ANDROID_SDK_ROOT=$PWD/android-sdk
+        yes | android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses
+
+        android-sdk/cmdline-tools/latest/bin/sdkmanager \
+        "platform-tools" \
+        "build-tools;30.0.3" \
+        "build-tools;33.0.2" \
+        "build-tools;34.0.0" \
+        "platforms;android-30" \
+        "platforms;android-31" \
+        "platforms;android-33" \
+        "platforms;android-34" \
+        "ndk;23.1.7779620" \
+        "ndk;25.2.9519653" \
+        "cmake;3.22.1"
+
+    - name: Compress SDK
+      run: |
+        zip -r android-sdk-unity-offline.zip android-sdk
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: unity-android-sdk
+        path: android-sdk-unity-offline.zip

@@ -1,0 +1,38 @@
+name: Build JDK + Gradle
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build_tools:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Install dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y unzip zip wget tar
+
+    - name: Download OpenJDK 11
+      run: |
+        mkdir openjdk
+        cd openjdk
+        wget https://download.java.net/java/GA/jdk11/13/GPL/openjdk-11.0.19_linux-x64_bin.tar.gz
+        tar -xzf openjdk-11.0.19_linux-x64_bin.tar.gz
+
+    - name: Download Gradle 7.6
+      run: |
+        mkdir gradle
+        cd gradle
+        wget https://services.gradle.org/distributions/gradle-7.6-bin.zip
+        unzip gradle-7.6-bin.zip
+
+    - name: Compress JDK + Gradle
+      run: |
+        zip -r jdk-gradle-offline.zip openjdk gradle
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: jdk-gradle
+        path: jdk-gradle-offline.zip
